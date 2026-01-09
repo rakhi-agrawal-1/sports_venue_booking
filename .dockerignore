@@ -1,0 +1,10 @@
+target/
+*.md
+.git
+.gitignore
+README.md
+.env
+.idea/
+.vscode/
+*.iml
+.DS_Store

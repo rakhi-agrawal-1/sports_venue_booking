@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: sports-venue-postgres
+    environment:
+      POSTGRES_DB: sports_venue_db
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sports-venue-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d sports_venue_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: sports-venue-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/sports_venue_db
+      SPRING_DATASOURCE_USERNAME: appuser
+      SPRING_DATASOURCE_PASSWORD: apppassword
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.PostgreSQLDialect
+      SPORTS_API_URL: https://stapubox.com/sportslist/
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sports-venue-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  sports-venue-network:
+    driver: bridge
